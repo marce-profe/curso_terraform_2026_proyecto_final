@@ -56,12 +56,54 @@ Cada excepción (`#trivy:ignore:...`) debe estar justificada aquí y en un comen
 
 ## 4. CI/CD
 
-Explica qué hace cada workflow y cuándo se ejecuta. Si no has usado GitHub, indica que has ejecutado los scripts en local.
+He usado GitHub Actions, con los workflows de `.github/workflows/`:
+
+- `ci.yml`: se ejecuta en cada push y pull request. Lanza `scripts/ci.sh`: formato (`terraform fmt`), `terraform validate`, TFLint y Trivy. No necesita credenciales de AWS.
+- `despliegue-prueba.yml`: se ejecuta en cada push a `main` o a mano. Arranca Floci y lanza `scripts/despliegue-prueba.sh`, que crea el bucket del estado, despliega `dev`, muestra los recursos creados y lo destruye todo. No usa AWS.
 
 ## 5. Cómo desplegar
 
-Pasos para desplegar y destruir tu proyecto.
+Siguiendo las diapositivas del módulo:
+
+1. Crear el bucket del estado (usa estado local):
+
+   ```bash
+   cd bootstrap
+   cp ../envs/dev/terraform.tfvars.example terraform.tfvars   # y rellenarlo
+   terraform init
+   terraform apply
+   ```
+
+2. Poner en `backend-aws.hcl` el nombre del bucket (output `bucket_estado`).
+
+3. Desplegar `dev`:
+
+   ```bash
+   cd ../envs/dev
+   cp terraform.tfvars.example terraform.tfvars   # y rellenarlo
+   terraform init -backend-config=../../backend-aws.hcl
+   terraform apply
+   ```
+
+4. Desplegar `pro`:
+
+   ```bash
+   cd ../pro
+   cp terraform.tfvars.example terraform.tfvars   # y rellenarlo
+   terraform init -backend-config=../../backend-aws.hcl
+   terraform apply
+   ```
+
+Para destruir, en orden inverso (desde la raíz del proyecto):
+
+```bash
+terraform -chdir=envs/pro destroy
+terraform -chdir=envs/dev destroy
+terraform -chdir=bootstrap destroy
+```
 
 ## 6. Mejoras posibles
 
-¿Qué cambiarías con más tiempo?
+- Servir la web por HTTPS?
+- Cifrar los bucket S3 con KMS.
+
