@@ -13,6 +13,9 @@ resource "aws_s3_bucket_versioning" "estado" {
   }
 }
 
+# Excepción justificada: en un curso no necesitamos cifrado KMS
+# podemos dejar el cifrado por defecto AES256 (que indicamos explícitamente)
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "estado" {
   bucket = aws_s3_bucket.estado.id
 

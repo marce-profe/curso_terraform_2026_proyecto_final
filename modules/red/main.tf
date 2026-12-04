@@ -10,6 +10,9 @@ resource "aws_vpc" "principal" {
   }
 }
 
+# Excepción justificada: los servidores web son públicos
+# no usamos balanceador, así que sus redes asignan ip pública
+#trivy:ignore:AWS-0164
 resource "aws_subnet" "publica" {
   count = length(var.zonas)
 
