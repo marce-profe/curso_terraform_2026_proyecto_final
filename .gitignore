@@ -9,5 +9,6 @@ terraform.tfvars
 
 # Entrega
 entrega.zip
+/entrega
 
 # .terraform.lock.hcl SÍ se versiona: fija las versiones de los providers
