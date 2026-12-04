@@ -36,6 +36,11 @@ resource "aws_vpc_security_group_ingress_rule" "entrada" {
   ip_protocol       = "tcp"
 }
 
+# Excepción justificada: los servidores web son públicos
+# y sin balanceador. Sus subredes asignan ip pública y dan
+# salida a internet 
+#trivy:ignore:AWS-0104
+#trivy:ignore:AWS-0164
 resource "aws_vpc_security_group_egress_rule" "todo" {
   security_group_id = aws_security_group.web.id
   description       = "Salida a Internet (actualizaciones e instalacion de paquetes)"
@@ -50,10 +55,12 @@ resource "aws_instance" "web" {
   vpc_security_group_ids      = [aws_security_group.web.id]
   user_data_replace_on_change = true
 
+  #Corrige AWS-0028 (HIGH): Instance does not require IMDS access to require a token.
   metadata_options {
     http_endpoint = "enabled"
     http_tokens   = "required"
   }
+  #Corrige AWS-0131 (HIGH): Root block device is not encrypted.
   root_block_device {
     encrypted = true
   }
